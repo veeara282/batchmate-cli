@@ -27,15 +27,15 @@ batchmate join ps2
 
 ```
 batchmate login
-batchmate events list [--limit <n>]
+batchmate events list [--all] [--limit <n>]
 ```
 
 `batchmate login` prompts you to paste your Recurse Center calendar feed URL (found at <https://www.recurse.com/settings/calendar>) and saves it to a `settings.json` file in your user config directory. You only need to do this once.
 
-`batchmate events list` shows upcoming and ongoing events from the Recurse Center calendar, including their start and end times (in your local time zone) and Zoom links. By default it shows up to 10 events; use `-l`/`--limit` to change that:
+`batchmate events list` shows today's remaining and ongoing events from the Recurse Center calendar, including their start and end times (in your local time zone) and Zoom links. Use `-a`/`--all` to show all upcoming events instead of only today's. By default it shows up to 10 events; use `-l`/`--limit` to change that:
 
 ```
-batchmate events list --limit 5
+batchmate events list --all --limit 5
 ```
 
 If you haven't run `batchmate login` yet, `batchmate events list` will tell you to do so.
