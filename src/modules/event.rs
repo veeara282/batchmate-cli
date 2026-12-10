@@ -1,5 +1,5 @@
 use anyhow::{Result, anyhow};
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Local, Utc};
 use icalendar::{Calendar, Component, DatePerhapsTime, EventLike};
 
 #[derive(Clone, Debug)]
@@ -28,7 +28,17 @@ fn simplify_location(raw: &str) -> String {
     raw.split("-").next().unwrap_or_default().trim().to_string()
 }
 
-pub fn list_upcoming_events(calendar: Calendar, limit: usize) -> Vec<RCEvent> {
+/// Lists ongoing and future events, soonest first.
+///
+/// With `today_only`, events are limited to those starting before the end of
+/// the current local day (events already in progress are included).
+pub fn list_upcoming_events(calendar: Calendar, limit: usize, today_only: bool) -> Vec<RCEvent> {
+    let end_of_today = Local::now()
+        .date_naive()
+        .succ_opt()
+        .and_then(|d| d.and_hms_opt(0, 0, 0))
+        .and_then(|d| d.and_local_timezone(Local).earliest())
+        .map(|d| d.with_timezone(&Utc));
     let mut events_list = calendar
         .events()
         .filter(|event| {
@@ -52,7 +62,12 @@ pub fn list_upcoming_events(calendar: Calendar, limit: usize) -> Vec<RCEvent> {
             }
         })
         .filter(|event| event.end_time >= Utc::now())
+        .filter(|event| match (today_only, end_of_today) {
+            (true, Some(cutoff)) => event.start_time < cutoff,
+            _ => true,
+        })
         .collect::<Vec<RCEvent>>();
     events_list.sort_by_key(|event| event.start_time);
-    events_list[..limit].to_owned()
+    events_list.truncate(limit);
+    events_list
 }
